@@ -18,3 +18,7 @@
     - name: Display the rendered content
       ansible.builtin.debug:
         var: rendered_output.stdout
+
+    - name: Display the greeting
+      ansible.builtin.debug: 
+        msg: "{{rendered_output.stdout}}"

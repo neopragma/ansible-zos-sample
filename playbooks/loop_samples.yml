@@ -1,0 +1,71 @@
+---
+- name: Examples of loops
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Iterate over a string variable
+      ansible.builtin.debug:
+        msg: "{{ item }}"
+      loop:
+        - Hello
+        - how
+        - are
+        - you?
+
+    - name: Iterate over a list of hashes
+      ansible.builtin.debug:
+        msg: " {{ item.name }}'s favorite color is {{ item.color }}"
+      loop:
+        - { name: 'Prostetnic Vogon Jeltz', color: 'green' }
+        - { name: 'Slartybartfast', color: 'blue' }
+        - { name: 'Sir Robin', color: 'yellow' }
+
+    - name: Iterate over a dictionary using dict2items
+      ansible.builtin.debug:
+        msg: "{{ item.key }}: {{ item.value.ip_address }} {{ item.value.role }}"
+      loop: "{{ server_configs | dict2items }}" # <= this is a filter
+      vars:
+        server_configs:
+          web_01:
+            ip_address: "10.1.1.50"
+            role: "frontend"
+          db_01:
+            ip_address: "10.1.1.100"
+            role: "backend_db"
+
+    - name: Register all the results in one variable
+      ansible.builtin.shell: echo "{{ item }}"
+      loop:
+        - one
+        - two
+      register: echo
+      changed_when: echo.stdout != "one"
+
+    - name: Display registered variable from previous 
+      ansible.builtin.debug:
+        msg: "{{ echo }}"
+
+    - name: Use label to limit console output
+      ansible.builtin.shell: echo "{{ item }}"
+      loop:
+        - name: one
+          desc: Greater than zero and less than two
+          story: The loneliest number
+        - name: two
+          desc: Greater than one and less than three
+          story: To tango you must have this many
+      loop_control:
+        label: "{{ item.name }}"
+      register: echo 
+      changed_when: echo.stdout != "one"
+
+    - name: Use an index variable
+      ansible.builtin.debug: 
+        msg: "{{ item }} at index {{ idx }}"
+      loop:
+        - one
+        - two
+      loop_control:
+        index_var: idx
