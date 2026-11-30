@@ -1,0 +1,22 @@
+---
+- name: Render and display a template locally
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Greet all our fine friends
+      ansible.builtin.include_role:
+        name: apply_name_to_greeting
+      vars:
+        my_friend: "{{ item }}"
+      loop:
+        - Sally
+        - Brian
+        - Ayinde
+        - Shiwen
+      register: the_greetings
+
+    - name: Display the greeting
+      ansible.builtin.debug: 
+        msg: "{{ the_greetings }}"

@@ -1,0 +1,61 @@
+---
+- name: Show variables defined in inventory/hosts.yml
+  hosts: zoslab
+  gather_facts: false
+  tasks:
+
+    # Starting point for variable name hierarchy is zoslab
+    - name: Show hosts.yml all.children.hosts.zos.zoslab.ansible_host  
+      ansible.builtin.debug:
+        msg: "all.children.hosts.zos.zoslab.ansible_host is {{ ansible_host }}"
+
+    # hostvars looks in inventory generally
+    - name: Same as above using hostvars
+      ansible.builtin.debug:
+        msg: "{{ hostvars['zoslab']['ansible_host'] }}"
+
+    # Filtering results from hostvars
+    - name: Show only the CMCI entries under host cicslab
+      ansible.builtin.debug:
+        msg: >-
+          {{
+            hostvars['cicslab']
+            | dict2items
+            | selectattr('key', 'match', '^cmci_.*')
+            | list
+            | items2dict
+          }}
+
+- name: Show variables defined in inventory/group_vars etc.
+  hosts: zos
+  gather_facts: false
+  tasks:
+
+    # Variables in inventory/group_vars/all/cics.yml
+    - name: Show CMCS host, port, and scheme 
+      ansible.builtin.debug:
+        msg: "CMCI host, port, and scheme: {{ cmci_host }}, {{ cmci_port }}, {{ cmci_scheme }}"
+
+    # Variables in inventory/group_vars/all/all.yml under environment_vars
+    - name: Show Python encoding settings 
+      ansible.builtin.debug:
+        msg: 
+          - "PYTHONSTINENCODING is {{ environment_vars.PYTHONSTDINENCODING }}"
+          - "PYTHONIOENCODING is {{ environment_vars.PYTHONIOENCODING }}"
+
+- name: Show variables at different scopes
+  hosts: zos
+  gather_facts: false
+  vars:
+    favorite_food: vindaloo
+  tasks:
+
+    - name: Favorite food at Task scope
+      vars:
+        favorite_food: pizza
+      ansible.builtin.debug:
+        msg: "Favorite food at Task scope is {{ favorite_food }}"
+
+    - name: Favorite food at Task scope
+      ansible.builtin.debug:
+        msg: "Favorite food at Play scope is {{ favorite_food }}"     
