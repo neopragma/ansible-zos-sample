@@ -56,6 +56,6 @@
       ansible.builtin.debug:
         msg: "Favorite food at Task scope is {{ favorite_food }}"
 
-    - name: Favorite food at Task scope
+    - name: Favorite food at Play scope
       ansible.builtin.debug:
         msg: "Favorite food at Play scope is {{ favorite_food }}"     
