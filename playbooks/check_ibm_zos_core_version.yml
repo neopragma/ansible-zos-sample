@@ -1,0 +1,28 @@
+- name: Check installed ibm.ibm_zos_core version
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: List installed collections
+      ansible.builtin.command: ansible-galaxy collection list
+      register: collection_list
+      changed_when: false
+
+    - name: Extract ibm.ibm_zos_core version
+      ansible.builtin.set_fact:
+        zos_core_version: >-
+          {{
+            collection_list.stdout
+            | regex_search('(?m)^ibm\.ibm_zos_core\s+(\S+)', '\1')
+            | first
+          }}
+
+    - name: Run task for versions below 1.12.0
+      ansible.builtin.debug:
+        msg: "Use the older-version task"
+      when: zos_core_version is version('1.12.0', '<')
+
+    - name: Run task for version 1.12.0 or newer
+      ansible.builtin.debug:
+        msg: "Use the newer-version task"
+      when: zos_core_version is version('1.12.0', '>=')
+
